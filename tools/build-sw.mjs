@@ -11,7 +11,7 @@ const sw = `/* Gerado por tools/build-sw.mjs. Guarda o app no aparelho para abri
    Só arquivos do próprio site: dados do usuário ficam no IndexedDB, nunca neste cache. */
 const CACHE = 'meu-estudo-${version}';
 const FILES = ${JSON.stringify(['./', ...files.map(f => './' + f)], null, 0)};
-self.addEventListener('install', (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting())); });
+self.addEventListener('install', (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES.map((f) => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting())); });
 self.addEventListener('activate', (e) => { e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', (e) => {
   const req = e.request; if (req.method !== 'GET') return;

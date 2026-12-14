@@ -98,7 +98,8 @@ export function render(ctx) {
   h += `<section class="card stack" aria-labelledby="aj-app"><h2 id="aj-app">Usar como aplicativo</h2>
     ${standalone ? `<p>${icon('circle-check', 'sm')} Instalado neste aparelho.</p>` : S.installEvt ? `<div><button class="btn primary" data-act="install">${icon('smartphone')}Instalar neste aparelho</button></div>` : '<p class="small muted">Android ou computador (Chrome/Edge): menu ⋮ e depois "Instalar app". iPhone (Safari): Compartilhar e depois "Adicionar à Tela de Início".</p>'}
     <p class="small muted">Instalado, abre pelo ícone e funciona sem internet (vídeos, IA e sincronização precisam de conexão).</p>
-    <p class="small muted">Meu Estudo ${esc(ctx.version)} · código em <a href="https://github.com/Moicax/estudo-bb" target="_blank" rel="noopener noreferrer">github.com/Moicax/estudo-bb</a></p></section></div>`;
+    <div class="row"><button class="btn sm" data-act="check-update">${icon('refresh-cw', 'sm')}Procurar atualização</button></div>
+    <p class="small muted">Meu Estudo ${esc(ctx.version)}${ctx.build ? ` · versão ${esc(ctx.build)}` : ''} · código em <a href="https://github.com/Moicax/estudo-bb" target="_blank" rel="noopener noreferrer">github.com/Moicax/estudo-bb</a></p></section></div>`;
   return h;
 }
 

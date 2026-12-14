@@ -190,6 +190,14 @@ const GLOBAL = {
   'sync-now': async () => { if (!ctx.engine) return; if (!navigator.onLine) { toast('Sem internet. Suas alterações estão salvas neste aparelho.', { icon: 'wifi-off' }); return; } await ctx.engine.syncNow(); paintSync(); toast(syncInfo().label, { icon: 'refresh-cw' }); },
   'toggle-done': async (el) => toggleDone(el.dataset.id),
   replan: () => openReplan(ctx),
+  'check-update': async () => {
+    if (!navigator.onLine) { toast('Sem internet para procurar atualização.', { icon: 'wifi-off' }); return; }
+    const reg = ctx.swReg; if (!reg) { location.reload(); return; }
+    toast('Procurando atualização…', { icon: 'refresh-cw' });
+    try { await reg.update(); } catch (e) { /* segue */ }
+    if (reg.installing || reg.waiting) toast('Baixando a versão nova. A tela recarrega sozinha.', { icon: 'download' });
+    else toast('Você já está na versão mais nova.', { icon: 'circle-check' });
+  },
   'replan-undo': () => undoReplan(ctx),
   'review-done': async (el) => {
     const id = el.dataset.id, step = +el.dataset.step, rec = ctx.store.get(id); if (!rec) return;
@@ -326,8 +334,22 @@ async function boot() {
   ctx.fbOn = !!cfg;
   if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol) && !ctx.emulator) {
     const had = !!navigator.serviceWorker.controller;
-    navigator.serviceWorker.register('sw.js').catch(() => {});
-    navigator.serviceWorker.addEventListener('controllerchange', () => { if (had) toast('Nova versão do sistema disponível.', { icon: 'refresh-cw', action: 'Atualizar', ms: 15000, onAction: () => location.reload() }); });
+    // updateViaCache 'none': o navegador sempre pergunta ao site se o sw.js mudou, sem usar cópia guardada
+    navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then((reg) => {
+      ctx.swReg = reg;
+      const check = () => { if (navigator.onLine) reg.update().catch(() => {}); };
+      addEventListener('focus', check);
+      document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') check(); });
+      setInterval(check, 20 * 60e3);
+    }).catch(() => {});
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (!had) return;
+      // versão nova pronta: recarrega sozinho, a não ser que você esteja escrevendo ou com uma janela aberta
+      const a = document.activeElement, busy = (a && (a.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))) || document.querySelector('#layers .scrim');
+      if (!busy) { location.reload(); return; }
+      toast('Nova versão do sistema pronta.', { icon: 'refresh-cw', action: 'Atualizar agora', ms: 10 * 60e3, onAction: () => location.reload() });
+    });
+    caches.keys().then((ks) => { const k = ks.find((x) => x.startsWith('meu-estudo-')); if (k) { ctx.build = k.slice(11, 19); } }).catch(() => {});
   }
   try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) { /* opcional */ }
   addEventListener('online', () => { if (ctx.engine) ctx.engine.online(); paintSync(); });
