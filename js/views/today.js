@@ -66,7 +66,7 @@ export function render(ctx) {
 
   // pendências, sem culpa
   if (tp.overdue.length) {
-    h += `<div class="notice" style="margin-top:18px">${icon('list-checks')}<div>${tp.overdue.length === 1 ? 'Ficou <b>1</b> atividade' : `Ficaram <b>${tp.overdue.length}</b> atividades`} de dias anteriores. Faça quando der, no seu ritmo. <a href="#agenda" data-act="go" data-to="agenda" data-arg="abertas">Ver na Agenda</a></div></div>`;
+    h += `<div class="notice" style="margin-top:18px">${icon('list-checks')}<div>${tp.overdue.length === 1 ? 'Ficou <b>1</b> atividade' : `Ficaram <b>${tp.overdue.length}</b> atividades`} de dias anteriores. ${tp.overdue.length >= 3 ? 'Se quiser se realinhar, reorganize: tudo o que ficou para trás é redistribuído a partir de hoje.' : 'Faça quando der, no seu ritmo.'} <a href="#agenda" data-act="go" data-to="agenda" data-arg="abertas">Ver na Agenda</a>${tp.overdue.length >= 3 ? `<div style="margin-top:10px"><button class="btn sm primary" data-act="replan">${icon('calendar-days', 'sm')}Reorganizar cronograma</button></div>` : ''}</div></div>`;
   }
 
   // avanço

@@ -150,6 +150,20 @@ export class Store {
       return save(this._touch({ ...publicRecord(prev), data }, prev));
     });
   }
+  /** Várias alterações numa só transação (tudo ou nada, um aviso de mudança). list: [{ id, data }] com campos parciais. */
+  async patchMany(list, { origin = 'local' } = {}) {
+    return this._editRecords(origin, async (get, save) => {
+      let n = 0;
+      for (const { id, data: partial } of list) {
+        const prev = await get(id);
+        if (!prev || prev.deleted) continue;
+        const data = { ...prev.data, ...clone(partial) };
+        if (deepEqual(data, prev.data)) continue;
+        save(this._touch({ ...publicRecord(prev), data }, prev)); n++;
+      }
+      return n;
+    });
+  }
   async remove(id, { origin = 'local' } = {}) {
     await this._editRecords(origin, async (get, save) => {
       const prev = await get(id);

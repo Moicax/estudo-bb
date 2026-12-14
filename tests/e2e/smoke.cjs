@@ -10,6 +10,7 @@ const sets = JSON.parse(fs.readFileSync(__dirname + '/../unit/fixtures/legacy-se
   p.on('pageerror', e => errs.push('pageerror: ' + e.message)); p.on('console', m => { if (m.type() === 'error') errs.push('console: ' + m.text()); });
   await p.addInitScript(([l, s]) => { if (!localStorage.getItem('seeded')) { localStorage.setItem('estudo-bb-v1', l); for (const k in s) localStorage.setItem('estudo-bb-q-' + k, JSON.stringify(s[k])); localStorage.setItem('seeded', '1'); } }, [legacy, sets]);
   await p.goto(BASE + '#hoje'); await p.waitForTimeout(1500);
+  if (await p.locator('[data-act="use-local"]').count()) { await p.click('[data-act="use-local"]'); await p.waitForTimeout(1000); }
   console.log('1 welcome:', (await p.locator('h1').first().innerText()));
   await p.screenshot({ path: 'tests/out/01-welcome.png' });
   await p.click('[data-act="import-legacy"]'); await p.waitForSelector('[data-act="finish"]', { timeout: 15000 });

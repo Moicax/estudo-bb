@@ -17,8 +17,8 @@ export function render(ctx) {
   if (F.subject) acts = acts.filter(a => a.data.subjectId === F.subject);
   if (F.q) { const q = F.q.toLowerCase(); acts = acts.filter(a => ((a.data.title || '') + ' ' + (a.data.note || '')).toLowerCase().includes(q)); }
 
-  let h = `<header class="page-head"><div class="row"><h1>Agenda</h1><button class="btn primary sm" data-act="add">${icon('plus', 'sm')}Nova atividade</button></div>
-    <p class="muted">${total} atividades no plano. Toque numa para estudar; no círculo, marque como concluída.</p></header>
+  let h = `<header class="page-head"><div class="row"><h1>Agenda</h1><div class="row"><button class="btn sm" data-act="replan">${icon('calendar-days', 'sm')}Reorganizar</button><button class="btn primary sm" data-act="add">${icon('plus', 'sm')}Nova atividade</button></div></div>
+    <p class="muted">${total} atividades no plano. Toque numa para estudar; no círculo, marque como concluída.</p>${plan.data.lastReplan ? `<p class="small muted" style="margin-top:4px">Cronograma reorganizado a partir de ${fmtShort(plan.data.lastReplan.from)}. <button class="linkish" data-act="replan-undo">Desfazer</button></p>` : ''}</header>
     <div class="filters"><div class="seg" role="group" aria-label="Mostrar">${[['todas', 'Todas'], ['semana', 'Esta semana'], ['abertas', 'Em aberto']].map(([v, l]) => `<button data-act="mode" data-v="${v}" aria-pressed="${F.mode === v}">${l}</button>`).join('')}</div>
     <select aria-label="Matéria" data-change="subject"><option value="">Todas as matérias</option>${subjectsOf(ctx.store, P).map(s => `<option value="${esc(s.id)}" ${F.subject === s.id ? 'selected' : ''}>${esc(s.data.name)}</option>`).join('')}</select>
     <input id="ag-q" type="search" placeholder="Buscar tema ou anotação" aria-label="Buscar" value="${esc(F.q)}" data-input="q"></div>`;

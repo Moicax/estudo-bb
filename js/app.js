@@ -18,6 +18,7 @@ import * as Settings from './views/settings.js';
 import * as More from './views/more.js';
 import * as Welcome from './views/welcome.js';
 import * as Auth from './views/auth.js';
+import { openReplan, undoReplan } from './views/replan.js';
 
 const VIEWS = { hoje: Today, estudo: Study, agenda: Agenda, videos: Videos, progresso: Progress, erros: Errors, simulados: Sims, ajustes: Settings, mais: More, 'boas-vindas': Welcome, entrar: Auth };
 const NAV = [['hoje', 'Hoje', 'sun'], ['agenda', 'Agenda', 'calendar-days'], ['videos', 'Vídeos', 'circle-play'], ['progresso', 'Progresso', 'chart-column'], ['erros', 'Caderno de erros', 'notebook-pen'], ['simulados', 'Simulados', 'clipboard-check'], ['ajustes', 'Ajustes', 'settings']];
@@ -188,6 +189,8 @@ const GLOBAL = {
   },
   'sync-now': async () => { if (!ctx.engine) return; if (!navigator.onLine) { toast('Sem internet. Suas alterações estão salvas neste aparelho.', { icon: 'wifi-off' }); return; } await ctx.engine.syncNow(); paintSync(); toast(syncInfo().label, { icon: 'refresh-cw' }); },
   'toggle-done': async (el) => toggleDone(el.dataset.id),
+  replan: () => openReplan(ctx),
+  'replan-undo': () => undoReplan(ctx),
   'review-done': async (el) => {
     const id = el.dataset.id, step = +el.dataset.step, rec = ctx.store.get(id); if (!rec) return;
     ctx.flash.add('rv:' + id);
